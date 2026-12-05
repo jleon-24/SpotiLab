@@ -1,5 +1,6 @@
 # ==================== IMPORTACIONES ====================
 
+import os
 import sys
 from PyQt5.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
@@ -31,7 +32,7 @@ class VentanaSpotiLab(QMainWindow):
         self.resultados_actuales = list(self.datos)
         self.configurar_interfaz()
 
-    # ==================== CONFIGURACIÓN GENERAL ====================
+# ==================== CONFIGURACIÓN GENERAL ====================
 
     def configurar_interfaz(self):
         widget_central = QWidget()
@@ -75,7 +76,7 @@ class VentanaSpotiLab(QMainWindow):
 
         layout_principal.addLayout(barra_inferior)
 
-    # ==================== CONSULTAS Y FILTROS ====================
+# ==================== CONSULTAS Y FILTROS ====================
 
     def crear_pestana_consultas(self):
         tab = QWidget()
@@ -164,27 +165,22 @@ class VentanaSpotiLab(QMainWindow):
         self.llenar_tabla_resultados(coincidencias)
 
         consulta_texto = f"{campo}: {termino}"
-        analisis.registrar_consulta("busqueda", consulta_texto, len(coincidencias))
-        analisis.guardar_resultado("busqueda", consulta_texto, coincidencias)
-        self.actualizar_tablas_historial()
+        self.guardar_consulta("busqueda", consulta_texto, len(coincidencias), coincidencias)
 
         if len(coincidencias) == 0:
             QMessageBox.information(self, "Sin resultados", f"No se encontraron coincidencias para '{termino}' en '{campo}'.")
 
     def ejecutar_filtro_streams(self):
-        texto_valor = self.input_streams.text().replace(",", "").strip()
-        if not texto_valor.isdigit():
+        valor = analisis.leer_entero(self.input_streams.text())
+        if valor is None:
             QMessageBox.warning(self, "Valor inválido", "Ingresa un número entero válido de streams (sin letras ni signos).")
             return
 
-        valor = int(texto_valor)
         filtrados = analisis.canciones_por_streams(self.datos, valor)
         self.llenar_tabla_resultados(filtrados)
 
         consulta_texto = f"streams > {valor}"
-        analisis.registrar_consulta("streams", consulta_texto, len(filtrados))
-        analisis.guardar_resultado("streams", consulta_texto, filtrados)
-        self.actualizar_tablas_historial()
+        self.guardar_consulta("streams", consulta_texto, len(filtrados), filtrados)
 
     def mostrar_todos_los_datos(self):
         self.input_termino.clear()
@@ -283,13 +279,14 @@ class VentanaSpotiLab(QMainWindow):
         )
         self.texto_estadisticas.setText(salida)
 
-        analisis.registrar_consulta("estadisticas", campo, stats["cantidad"])
-        analisis.guardar_resultado("estadisticas", campo, stats)
-        self.actualizar_tablas_historial()
+        self.guardar_consulta("estadisticas", campo, stats["cantidad"], stats)
 
     def ejecutar_resumen_general(self, guardar_en_historial=True):
         resumen = analisis.generar_resumen(self.encabezados, self.datos)
-        analisis.guardar_resumen(resumen)
+        try:
+            analisis.guardar_resumen(resumen)
+        except OSError as e:
+            QMessageBox.warning(self, "Error al guardar", f"No se pudo guardar el resumen:\n{e}")
 
         lineas = [
             f"Total de canciones registradas: {resumen['total_registros']}",
@@ -300,13 +297,24 @@ class VentanaSpotiLab(QMainWindow):
 
         lineas.append("\n--- MÁXIMOS Y MÍNIMOS (CAMPOS NUMÉRICOS) ---")
         for campo, valores in resumen["maximos_minimos"].items():
-            lineas.append(f"  • {campo}: Máx = {valores['maximo']:,.0f} | Mín = {valores['minimo']:,.0f}")
+            formato = ".0f" if campo == "released_year" else ",.0f"
+            lineas.append(f"  • {campo}: Máx = {valores['maximo']:{formato}} | Mín = {valores['minimo']:{formato}}")
 
         self.texto_resumen.setText("\n".join(lineas))
 
         if guardar_en_historial:
-            analisis.registrar_consulta("resumen", "general", resumen["total_registros"])
+            self.guardar_consulta("resumen", "general", resumen["total_registros"], resumen)
+
+    # ==================== GUARDADO ====================
+
+    def guardar_consulta(self, tipo, consulta, cantidad, resultado):
+        # Un error de disco se informa al usuario en lugar de cerrar la aplicación.
+        try:
+            analisis.registrar_consulta(tipo, consulta, cantidad)
+            analisis.guardar_resultado(tipo, consulta, resultado)
             self.actualizar_tablas_historial()
+        except OSError as e:
+            QMessageBox.warning(self, "Error al guardar", f"No se pudo guardar la consulta:\n{e}")
 
     # ==================== GRÁFICOS ====================
 
@@ -373,8 +381,10 @@ class VentanaSpotiLab(QMainWindow):
 
 # ==================== EJECUCIÓN ====================
 
+
 if __name__ == "__main__":
+    os.chdir(os.path.dirname(os.path.abspath(__file__)))
     app = QApplication(sys.argv)
     ventana = VentanaSpotiLab()
     ventana.show()
-    sys.exit(app.exec_())
+    sys.exit(app.exec_())))
