@@ -11,11 +11,15 @@ def canvas_artistas(datos, top_n=10):
     figura = Figure(figsize=(6,4), dpi=100)
     ejes = figura.add_subplot(111)
     
+    if not artistas:
+        ejes.set_title("No hay datos de artistas para graficar", fontsize=10)
+        return FigureCanvas(figura)
+
     artistas_inv = artistas[::-1]
     cantidades_inv = cantidades[::-1]
     
     barras = ejes.barh(artistas_inv, cantidades_inv, color="#1DB954", edgecolor="#191414")
-    ejes.set_title(f"Top {top_n} Artistas con Más Canciones en Spotify (2023)", fontsize=10, fontweight="bold")
+    ejes.set_title(f"Top {len(artistas)} Artistas con Más Canciones en Spotify (2023)", fontsize=10, fontweight="bold")
     ejes.set_xlabel("Cantidad de canciones")
     ejes.set_ylabel("Artista")
     ejes.grid(axis="x", linestyle="--", alpha=0.5)
@@ -40,10 +44,14 @@ def canvas_artistas(datos, top_n=10):
 def canvas_streams_mes(datos):
     meses, promedios = analisis.obtener_promstreams_mes(datos)
     nombres_meses = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
-    etiquetas = [nombres_meses[m - 1] for m in meses if 1 <= m <= 12]
+    etiquetas = [nombres_meses[m - 1] for m in meses]
 
     figura = Figure(figsize=(6, 4), dpi=100)
     ejes = figura.add_subplot(111)
+
+    if not meses:
+        ejes.set_title("No hay datos de streams por mes para graficar", fontsize=10)
+        return FigureCanvas(figura)
 
     ejes.plot(
         etiquetas,
@@ -69,7 +77,7 @@ def canvas_streams_mes(datos):
             fontsize=8
         )
 
-    ejes.set_ylim(0, max(promedios) * 1.15)
+    ejes.set_ylim(0, max(max(promedios) * 1.15, 1))
     figura.tight_layout()
 
     return FigureCanvas(figura)
