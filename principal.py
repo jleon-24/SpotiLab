@@ -1,6 +1,6 @@
-
 # ==================== IMPORTACIONES ====================
 
+import os
 import analisis
 from pprint import pprint
 
@@ -38,7 +38,11 @@ def main():
 
     # ---------- CARGA DEL DATASET ----------
 
-    encabezados, datos = analisis.cargar_datos("spotify-2023.csv")
+    try:
+        encabezados, datos = analisis.cargar_datos()
+    except (OSError, ValueError) as e:
+        print("No se pudo cargar el dataset:", e)
+        return
 
     print("Se cargaron", len(datos), "registros correctamente.")
 
@@ -68,6 +72,10 @@ def main():
                 continue
 
             termino = input("Escribe el término que quieres buscar: ")
+
+            if not termino.strip():
+                print("El término no puede estar vacío.")
+                continue
 
             resultados = analisis.buscar_registros(
                 datos, campo, termino
@@ -130,9 +138,9 @@ def main():
         # ---------- OPCIÓN 3: BÚSQUEDA POR STREAMS ----------
 
         elif opcion == "3":
-            try:
-                valor = int(input("¿Más de cuántos streams?: "))
-            except ValueError:
+            valor = analisis.leer_entero(input("¿Más de cuántos streams?: "))
+
+            if valor is None:
                 print("Debes escribir un número entero.")
                 continue
 
@@ -256,4 +264,11 @@ def main():
 
 # ==================== EJECUCIÓN ====================
 
-main()
+if __name__ == "__main__":
+    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+    try:
+        main()
+    except (KeyboardInterrupt, EOFError):
+        print("\nGracias por utilizar SpotiLab.")
+    except OSError as e:
+        print("\nError al leer o escribir un archivo:", e)
