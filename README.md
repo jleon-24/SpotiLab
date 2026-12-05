@@ -1,54 +1,77 @@
-# SPOTILAB 🎧
+# SpotiLab 🎵
 ### Explorador y analizador de datos de Spotify
 
 ## 1. Descripción del proyecto
 
-SPOTILAB es un programa desarrollado en Python que permite explorar, consultar y analizar información de canciones populares de Spotify durante 2023.
+SpotiLab es una aplicación desarrollada en Python que permite explorar, consultar y analizar información musical a partir del conjunto de datos `spotify-2023.csv`.
 
-El programa funciona mediante un menú interactivo en consola y utiliza el dataset Spotify 2023, compuesto por 953 registros.
+El proyecto cuenta con una interfaz gráfica desarrollada con PyQt5 y herramientas de análisis y visualización de datos mediante Pandas y Matplotlib.
 
-Su propósito es facilitar la consulta de información musical, realizar análisis estadísticos, filtrar canciones según diferentes criterios y conservar los resultados de las consultas para acceder a ellos posteriormente.
+## 2. Funcionalidades
 
-El proyecto aplica conceptos fundamentales de programación, estructuras de datos, modularización, procesamiento de archivos y persistencia de información.
+- **Búsqueda de registros:** permite consultar canciones y artistas según los criterios ingresados.
+- **Filtros por reproducciones:** permite filtrar canciones según su número de streams.
+- **Estadísticas:** calcula información descriptiva sobre los datos.
+- **Resumen general:** presenta una síntesis de los registros analizados.
+- **Gráficos:** muestra visualizaciones sobre los artistas y las reproducciones.
+- **Historial:** permite consultar información de operaciones anteriores.
+- **Exportación:** permite guardar resultados en archivos CSV.
 
-## 2. Dataset utilizado
+## 3. Tecnologías utilizadas
 
-El proyecto utiliza el dataset **Spotify 2023**, almacenado en el archivo `spotify-2023.csv`.
+- Python: lenguaje de programación.
+- pip: gestor de paquetes para instalar dependencias.
+- PyQt5: desarrollo de la interfaz gráfica.
+- Pandas: lectura y análisis de datos.
+- Matplotlib: generación de gráficos.
+- CSV: lectura y exportación de datos.
+- JSON: almacenamiento de resultados y resúmenes.
 
-La información se carga mediante el módulo `csv` de Python, sin utilizar bibliotecas externas como Pandas.
+## 4. Archivos principales
 
-Cada registro se representa mediante un diccionario que relaciona los nombres de las columnas con sus respectivos valores. Los registros se almacenan en una lista para facilitar su procesamiento y consulta.
+| Archivo | Descripción |
+|---|---|
+| `interfaz.py` | Contiene la interfaz gráfica y conecta sus controles con las funciones del programa. |
+| `analisis.py` | Contiene las funciones de búsqueda, filtrado, estadísticas y almacenamiento. |
+| `graficos.py` | Contiene las funciones encargadas de generar las visualizaciones. |
+| `principal.py` | Contiene la versión de consola del proyecto. |
+| `spotify-2023.csv` | Archivo principal con los datos musicales. |
+| `spotify-2023-50.csv` | Archivo con un subconjunto de 50 registros. |
+| `requirements.txt` | Lista las dependencias necesarias para ejecutar el proyecto. |
 
-Algunas de las columnas utilizadas son:
+## 5. Requisitos previos
 
-- `track_name`: nombre de la canción.
-- `artist(s)_name`: nombre del artista o artistas.
-- `released_year`: año de lanzamiento.
-- `streams`: cantidad de reproducciones.
-- `bpm`: pulsaciones por minuto.
-- `danceability_%`: porcentaje de bailabilidad.
-- `energy_%`: porcentaje de energía.
+- Tener Python 3 instalado.
+- Contar con pip.
+- Descargar o clonar este repositorio.
+- Verificar que los archivos del proyecto estén disponibles.
 
-## 3. Funcionalidades
+## 6. Instalación
 
-### 3.1. Buscar canciones o artistas
+Abrir una terminal dentro de la carpeta del proyecto y ejecutar:
 
-Permite buscar información dentro del dataset mediante un término ingresado por el usuario. Se pueden consultar coincidencias en los registros y visualizar los resultados encontrados.
+```bash
+python -m pip install -r requirements.txt
+```
 
-### 3.2. Consultar estadísticas
+Este comando instala las dependencias necesarias para el funcionamiento de la aplicación.
 
-Calcula estadísticas descriptivas de las columnas numéricas, incluyendo valores mínimos, máximos, promedios y otras medidas estadísticas implementadas en el programa.
+## 7. Ejecución
 
-### 3.3. Buscar canciones por cantidad de streams
+Para iniciar la aplicación gráfica, ejecutar:
 
-Permite filtrar canciones según su cantidad de reproducciones, utilizando un valor de streams como criterio de búsqueda.
+```bash
+python interfaz.py
+```
 
-### 3.4. Generar resumen general
+**Importante:** `interfaz.py` es el punto de entrada de la aplicación gráfica. `principal.py` corresponde a la versión de consola y no abre la ventana de PyQt5.
 
-Genera un resumen del dataset que contiene:
+## 8. Integrantes
 
-- Cantidad total de registros.
-- Valores únicos de las columnas de texto.
-- Valores mínimos y máximos de las columnas numéricas.
+- Johan Romero
+- Andrés Castiblanco
+- Nicolás Delgado
+- Felipe León
+- Miguel Joya
 
-El resumen se genera automáticamente al iniciar el programa y también puede generarse desde el menú. La información se almac
+
